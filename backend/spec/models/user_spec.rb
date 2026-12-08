@@ -16,7 +16,7 @@ RSpec.describe User, type: :model do
         user.photo.attach(
           io: StringIO.new(File.binread(Rails.root.join("spec/fixtures/files/profile.png"))),
           filename: "profile.png",
-          content_type: "image/png"
+          content_type: Mime[:png].to_s
         )
       end
 
@@ -37,6 +37,16 @@ RSpec.describe User, type: :model do
           expect(user.errors[:photo]).to include("は20MB以下にしてください")
         end
       end
+    end
+  end
+
+  describe "写真の形式チェック" do
+    it "テキストファイルを添付すると無効になる" do
+      user = FactoryBot.build(:user)
+      user.photo.attach(io: StringIO.new("sample text"), filename: "sample.txt", content_type: Mime[:text].to_s)
+
+      expect(user).not_to be_valid
+      expect(user.errors[:photo]).to include("はJPEG、PNG、WebPのいずれかにしてください")
     end
   end
 end

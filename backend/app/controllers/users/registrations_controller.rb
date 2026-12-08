@@ -1,6 +1,15 @@
 # frozen_string_literal: true
 
 class Users::RegistrationsController < Devise::RegistrationsController
+  wrap_parameters false
+  SIGN_UP_EXTRAS = %i[name prefecture_id photo].freeze
+
+  before_action only: :create do
+    validate_user_input(:email, :password, :password_confirmation, *SIGN_UP_EXTRAS)
+  end
+  before_action only: :update do
+    validate_user_input(:email, :password, :password_confirmation, :current_password)
+  end
   before_action :configure_sign_up_params, only: [:create]
   # before_action :configure_account_update_params, only: [:update]
 
@@ -40,6 +49,11 @@ class Users::RegistrationsController < Devise::RegistrationsController
 
   protected
 
+  # 認証状態はJWTで扱うため、更新後にDeviseのセッションへ保存しない。
+  def sign_in_after_change_password?
+    false
+  end
+
   # Deviseの登録後ログイン処理を上書きし、ログイン情報をセッションには保存しない。
   def sign_up(resource_name, resource)
     sign_in(resource_name,resource, store: false)
@@ -55,20 +69,16 @@ class Users::RegistrationsController < Devise::RegistrationsController
   end
 
   # Deviseが登録処理の結果を返す際に呼ぶメソッドを上書きする。
-  # 保存済みなら201とユーザー情報、未保存なら422とエラー一覧をJSONで返す。
-  # ここではUserの保存は行わない。現在の応答は登録用なので、更新機能の実装時は見直す。
+  # 登録成功は201、更新成功は200、入力エラーは422を返す。
   def respond_with(resource,_opts = {})
 
-    if resource.persisted?
+    if resource.persisted? && resource.errors.empty?
       user = resource.slice(:id, :email, :name, :prefecture_id)
       
-      if resource.photo.attached?
-        user[:photo_url] = url_for(resource.photo.variant(:profile))
-      else
-        user[:photo_url] = nil
-      end
+      user[:photo_url] = resource.photo.attached? ? profile_photo_url : nil
 
-      render status: :created, json: { user: user }
+      status = action_name == "create" ? :created : :ok
+      render status: status, json: { user: user }
       
     else
       render status: :unprocessable_content, json: { errors: resource.errors.full_messages }
@@ -80,7 +90,7 @@ class Users::RegistrationsController < Devise::RegistrationsController
   # create前のbefore_actionから呼ばれ、登録時に受け付ける項目へ名前と都道府県IDを追加する。
   # 入力の許可だけを行い、値の検証やDB保存は別の処理に任せる。
   def configure_sign_up_params
-    devise_parameter_sanitizer.permit(:sign_up, keys: [:name, :prefecture_id, :photo])
+    devise_parameter_sanitizer.permit(:sign_up, keys: SIGN_UP_EXTRAS)
   end
 
   # If you have extra params to permit, append them to the sanitizer.

@@ -2,6 +2,7 @@ Rails.application.routes.draw do
   devise_for :users, path: "api/v1/users", controllers: {
     registrations: "users/registrations",
     sessions: "users/sessions",
+    passwords: "users/passwords",
   }
 
   if Rails.env.development? || Rails.env.test?
@@ -12,6 +13,7 @@ Rails.application.routes.draw do
 
   get "/api/v1/users/me", to: "profiles#show"
   patch "/api/v1/users/me", to: "profiles#update"
+  get "/api/v1/users/me/photo", to: "profiles#photo", as: :profile_photo, defaults: { format: :json }, format: false
 
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html

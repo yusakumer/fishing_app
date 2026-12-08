@@ -1,6 +1,11 @@
 # frozen_string_literal: true
 
 class Users::SessionsController < Devise::SessionsController
+  wrap_parameters false
+  before_action only: :create do
+    validate_user_input(:email, :password)
+  end
+
   prepend_before_action only: :destroy do
     authenticate_user!(force: true)
   end

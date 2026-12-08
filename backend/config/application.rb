@@ -31,6 +31,8 @@ module App
     # Middleware like session, flash, cookies can be added back manually.
     # Skip views, helpers and assets when generating a new resource.
     config.api_only = true
+    # 添付画像は認証付きのAPIから配信する。
+    config.active_storage.draw_routes = false
     
     config.time_zone = "Tokyo"
 

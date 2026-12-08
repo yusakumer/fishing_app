@@ -14,6 +14,15 @@ RSpec.describe "Users::Registrations", type: :request do
         )
       end
 
+      it "指定できないIDを含むと登録も自動ログインもしない" do
+        expect {
+          post "/api/v1/users", params: { user: user_params.merge(id: 123) }, as: :json
+        }.not_to change(User, :count)
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(cookies["access_token"]).to be_blank
+      end
+
       it "ユーザーが登録できる" do
         expect {
           post "/api/v1/users" , params: {user: user_params}, as: :json
@@ -129,7 +138,7 @@ RSpec.describe "Users::Registrations", type: :request do
       let(:prefecture) {FactoryBot.create(:prefecture)}
       let(:photo) do
         fixture_file_upload(
-          Rails.root.join("spec", "fixtures", "files", "profile.png"),"image/png"
+          Rails.root.join("spec", "fixtures", "files", "profile.png"), Mime[:png].to_s
         )
       end
       let(:user_params) do
@@ -144,10 +153,10 @@ RSpec.describe "Users::Registrations", type: :request do
       it "写真へのURLが返る" do
         post "/api/v1/users",
              params: { user: user_params },
-             headers: {"Accept" => "application/json"}
+             headers: {"Accept" => Mime[:json].to_s}
 
         expect(response).to have_http_status(:created)
-        expect(response.parsed_body["user"]["photo_url"]).to be_present
+        expect(response.parsed_body["user"]["photo_url"]).to eq(profile_photo_url)
         
         registered_user = User.find_by!(email: user_params[:email])
         
@@ -157,6 +166,35 @@ RSpec.describe "Users::Registrations", type: :request do
                                                   )
         
       end
+    end
+  end
+
+  describe "PATCH /api/v1/users" do
+    let(:user) { FactoryBot.create(:user) }
+
+    before do
+      post "/api/v1/users/sign_in", params: { user: { email: user.email, password: user.password } }, as: :json
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "現在のパスワードが正しければメールを変更して200を返す" do
+      patch "/api/v1/users", params: { user: { email: "changed@example.com", current_password: user.password } }, as: :json
+      expect(response).to have_http_status(:ok)
+      expect(user.reload.email).to eq("changed@example.com")
+    end
+
+    it "現在のパスワードが間違っていたら更新に成功したと返さない" do
+      expect {
+        patch "/api/v1/users", params: { user: { email: "changed@example.com", current_password: "incorrect" } }, as: :json
+      }.not_to change { user.reload.attributes }
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+
+    it "プロフィール用の項目が混ざっていたらアカウントも変更しない" do
+      expect {
+        patch "/api/v1/users", params: { user: { name: "変更後", email: "changed@example.com", current_password: user.password } }, as: :json
+      }.not_to change { user.reload.attributes }
+      expect(response).to have_http_status(:unprocessable_content)
     end
   end
 end

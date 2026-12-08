@@ -7,6 +7,14 @@ RSpec.describe "Users::Sessions", type: :request do
   describe "POST /api/v1/users/sign_in" do
     let(:user) { FactoryBot.create(:user) }
 
+    it "正しい資格情報でも余分な項目があればログインしない" do
+      post "/api/v1/users/sign_in",
+           params: { user: { email: user.email, password: user.password, name: "変更後" } }, as: :json
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(cookies["access_token"]).to be_blank
+    end
+
     context "パスワードが間違っている場合" do
       it "401を返し、認証Cookieを発行しない" do
         post "/api/v1/users/sign_in",
