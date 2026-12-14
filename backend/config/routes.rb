@@ -1,5 +1,7 @@
 Rails.application.routes.draw do
-  devise_for :users, controllers: {
+  # NotionのAPI設計に合わせて、認証系のURLを /api/v1/users 配下にする。
+  # path: を使うとURLだけが変わり、current_user などのヘルパー名は変わらない。
+  devise_for :users, path: "api/v1/users", controllers: {
     registrations: "users/registrations",
     sessions: "users/sessions",
   }
