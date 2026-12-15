@@ -27,6 +27,17 @@ services:
       - db
       - redis
 
+  front:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    volumes:
+      - ./frontend:/app
+      - front_node_modules:/app/node_modules
+    ports:
+      - "5173:5173"
+    command: npm run dev -- --host 0.0.0.0
+
   redis:
     image: redis:7.4.11
     volumes:
@@ -36,5 +47,6 @@ services:
 volumes:
   postgres_data:
   redis_data:
+  front_node_modules:
 
 
