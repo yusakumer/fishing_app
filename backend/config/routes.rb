@@ -14,6 +14,7 @@ Rails.application.routes.draw do
   get "/api/v1/users/me", to: "profiles#show"
   patch "/api/v1/users/me", to: "profiles#update"
   get "/api/v1/users/me/photo", to: "profiles#photo", as: :profile_photo, defaults: { format: :json }, format: false
+  get "/api/v1/prefectures", to: "prefectures#index", defaults: { format: :json }, format: false
 
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
