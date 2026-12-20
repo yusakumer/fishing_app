@@ -1,3 +1,9 @@
+// 動かし方
+//   cd frontend
+//   npm install
+//   npm run dev
+// Railsを3000番で起動しておくと http://localhost:5173 から登録・ログインできる
+
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 

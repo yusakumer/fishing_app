@@ -1,6 +1,14 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
+// 新規登録画面
+// POST /users に送る。成功なら201、失敗なら422とエラーの一覧が返ってくる
+// エラーメッセージは今は英語(Railsの日本語化をまだしていないため)
+//
+// TODO(あとで直す)
+// - 都道府県をここに直書きしている。Railsから取ってくるAPIを作りたい
+// - useState が項目の数だけ並んでいるので、まとめられないか考える
+
 // 都道府県の一覧
 // 本当はRailsから取ってきたほうがいいけど、とりあえず直接書いた
 // idはseeds.rbで入れた順番(北海道が1)になっている前提

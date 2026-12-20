@@ -1,6 +1,15 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
+// ログイン画面
+// POST /users/sign_in にメールとパスワードを送る
+// 成功するとRailsがJWTをCookieに入れてくれるので、こっちで保存しなくていい
+//
+// TODO(あとで直す)
+// - 魚のSVGを Login と Signup にコピペしているので、共通のコンポーネントにしたい
+// - console.log が残っている
+// - ゲストログインはRails側がまだないので alert だけ
+
 function Login() {
   // 入力した値を覚えておくための変数
   const [email, setEmail] = useState('')
